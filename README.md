@@ -2,7 +2,7 @@
 
 This repository contains jupyter notebooks to reproduce examples from the manuscript titled
 
-> Heat-Kernel Entropy Profiles and Geometric Effective Sample Size for Weighted Measures on Manifolds.
+> **Heat-Kernel Entropy Profiles and Geometric Effective Sample Size for Weighted Measures on Manifolds**.
 
 The repository is intentionally lightweight. Each notebook, accompanied by description, code, and inline plots, can be opened and run independently.
 
