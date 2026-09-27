@@ -1,0 +1,27 @@
+{
+  "dot_products": {
+    "median_seconds": 0.00011379201896488667,
+    "min_seconds": 7.529114373028278e-05
+  },
+  "spectral_energies": {
+    "median_seconds": 0.011534082936123013,
+    "min_seconds": 0.010621458990499377
+  },
+  "full_pair_grid": {
+    "median_seconds": 0.05192770785652101,
+    "min_seconds": 0.04016129206866026
+  },
+  "paired_grid": {
+    "median_seconds": 0.0003303750418126583,
+    "min_seconds": 0.0003020418807864189
+  },
+  "paired_confidence_given_kernels": {
+    "median_seconds": 0.0019270419143140316,
+    "min_seconds": 0.0017581670545041561
+  },
+  "null_simulation": "not used by confidence procedure",
+  "degree": 61,
+  "grid_size": 5,
+  "numerical_envelope_max": 2.1273977056728617e-10,
+  "analytic_tail_max": 4.073233221151641e-11
+}

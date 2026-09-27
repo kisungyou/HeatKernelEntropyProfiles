@@ -1,49 +1,56 @@
-# Heat Kernel Entropy Profiles
+# Statistical Resolution of Heat-Kernel Diversity Profiles
 
-This repository contains jupyter notebooks to reproduce examples from the manuscript titled
+Code, notebooks, and saved results for **Statistical Resolution of Heat-Kernel Diversity Profiles**.
 
-> **Heat-Kernel Entropy Profiles and Geometric Effective Sample Size for Weighted Measures on Manifolds**.
+A collection can contain many labels but few independent observations, or many observations concentrated in a small region. This project separates three questions: how widely the observed points are spread, how accurately they determine a population diversity profile, and whether they agree with a specified target distribution. The implementation covers the known unit sphere and the experiments in the manuscript.
 
-The repository is intentionally lightweight. Each notebook, accompanied by description, code, and inline plots, can be opened and run independently.
+## Start here
 
-## Notebooks
+Use Python 3.11 or later. From the repository root:
 
-- [01_s2_synthetic_profiles](notebooks/01_s2_synthetic_profiles.ipynb)  
-  Synthetic spherical examples, summary table, heat-kernel entropy profiles, and point-cloud visualizations.
-
-- [02_asymptotics_and_truncation](notebooks/02_asymptotics_and_truncation.ipynb)  
-  Small-time and large-time profile checks, plus sensitivity of the spherical heat-kernel series to harmonic truncation.
-
-- [03_self_normalized_importance_sampling](notebooks/03_self_normalized_importance_sampling.ipynb)  
-  A self-normalized importance-sampling stress test on the sphere.
-
-- [04_digits_embedding_profiles](notebooks/04_digits_embedding_profiles.ipynb)
-  A reproducible normalized-embedding example using the scikit-learn digits dataset.
-
-## Installation
-
-Create a clean environment and install the requirements:
-
-```bash
-pip install -r requirements.txt
+```sh
+python -m venv .venv
+# macOS/Linux:
+source .venv/bin/activate
+# Windows PowerShell: .venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python -m unittest discover -s tests -v
+python code/replot_figures.py
+python code/summarize_results.py
 ```
 
-Then start Jupyter:
+The last two commands regenerate Figures 1–2 and export Table 1 from the supplied results. New output goes to `runs/`; the manuscript results in `results/` are preserved. Dependencies are pinned to the tested environment; `requirements-lock.txt` records its complete package set.
 
-```bash
-jupyter notebook
+For an interactive introduction, run `jupyter lab` and open [05_statistical_resolution.ipynb](notebooks/05_statistical_resolution.ipynb).
+
+## Reproduce the manuscript
+
+| Manuscript component | Code and supplied material |
+|---|---|
+| Figure 1 and Table 1: sampling resolution | `code/reproduce_revision.py`; `results/scale_metrics.csv`, `coverage.csv`, `n1200_reporting.json`, `replicates.npz` |
+| Figure 2: known-target particle reporting | Same driver; `results/particle_task.json`; `figures/particle_reporting.pdf` |
+| Heat/Gaussian comparison and order-two Vendi | Same driver; `results/baselines.csv` |
+| Figure 3 and Table 2: fixed geometric configurations | `code/reproduce_descriptive.py`; [Notebook 01](notebooks/01_s2_synthetic_profiles.ipynb) |
+| Appendix C: design and numerical checks | `results/design.json`, `unit_checks.json`, `uniform_moments.csv`, `convergence.json`, `unequal_weights.json`, `timings.json` |
+| Appendix D: descriptive replications, importance sampling, and digits | `code/reproduce_descriptive.py`; [Notebook 03](notebooks/03_self_normalized_importance_sampling.ipynb) and [Notebook 04](notebooks/04_digits_embedding_profiles.ipynb) |
+
+```sh
+# Small end-to-end run: two repetitions in every repeated inferential study.
+python code/reproduce_revision.py --smoke
+
+# Full published inferential design (500 main and paired repetitions).
+python code/reproduce_revision.py
+
+# Fixed configurations and Appendix D descriptive studies.
+python code/reproduce_descriptive.py
 ```
 
-or
+The full inferential command retains the manuscript seeds and sampling design. A smoke run checks execution; it does not reproduce the reported Monte Carlo results. See [Reproducibility](docs/REPRODUCIBILITY.md) for output locations, assumptions, numerical scope, and expected checks. The [verification record](docs/VERIFICATION.md) documents a successful full rerun, matching manuscript outputs, and notebook execution.
 
-```bash
-jupyter lab
-```
+## Descriptive profiles and inference
 
-## Reproducibility
+- `code/heat_profile.py` implements the manuscript's heat calculations, raw and off-diagonal estimators, and low-level confidence formulas.
+- `code/inference.py` provides the validated `paired_inference` interface. It requires explicit independent-unit identifiers and an observation-independent-weight declaration, aggregates repeated labels, and requires equal unit weights for paired inference. Identifiers cannot establish actual independence: the sampling design must justify it.
+- `code/descriptive_core.py` is shared by the descriptive notebooks. Those fixed configurations, fitted digit geometry, and coordinate-dependent importance weights do not receive population confidence guarantees.
 
-The notebooks set their own random seeds and define all helper functions they need.  Running the notebooks from top to bottom regenerates the tables and plots shown in the repository.
-
-## License
-
-MIT License.  See `LICENSE`.
+[Notebook 02](notebooks/02_asymptotics_and_truncation.ipynb) contains additional descriptive asymptotic and truncation illustrations. Its fixed-degree sensitivity comparison is not the certified numerical evaluator used for inference. The certified method controls analytic truncation and arithmetic error within its documented domain; generic point summaries and the Gaussian comparator have different numerical scope.

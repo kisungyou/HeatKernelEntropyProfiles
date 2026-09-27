@@ -1,0 +1,34 @@
+{
+  "date": "2026-09-27",
+  "full_run_complete": true,
+  "published_main_repetitions": 500,
+  "paired_n1200_repetitions": 500,
+  "full_u_convergence_repetitions": 50,
+  "unequal_weight_repetitions": 200,
+  "summary_files_compared": [
+    "coverage.csv",
+    "scale_metrics.csv",
+    "uniform_moments.csv",
+    "baselines.csv",
+    "n1200_reporting.json",
+    "convergence.json",
+    "particle_task.json",
+    "unequal_weights.json",
+    "unit_checks.json"
+  ],
+  "maximum_absolute_summary_difference": 0.0,
+  "replicate_arrays_bitwise_identical": 48,
+  "figure1_and_figure2_replot_pixels_identical": true,
+  "full_run_seconds": 197.42800374981016,
+  "tests_passed": 20,
+  "notebooks_executed": 5,
+  "descriptive_studies_completed": [
+    "gallery",
+    "digits",
+    "replications_30",
+    "importance_40"
+  ],
+  "table2_and_table3_match_manuscript_precision": true,
+  "figure3_coordinates_and_weights_identical": true,
+  "descriptive_gallery_max_absolute_change": 5.684341886080802e-14
+}

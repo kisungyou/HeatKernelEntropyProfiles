@@ -1,0 +1,23 @@
+{
+  "passed": true,
+  "rejected_cases": [
+    "negative_weights",
+    "unnormalized_weights",
+    "missing_units",
+    "informative_weights",
+    "single_unit",
+    "inconsistent_split"
+  ],
+  "errors": {
+    "pair_spectral_max": 2.4868995751603507e-14,
+    "permutation_max": 3.552713678800501e-15,
+    "duplicate_descriptive_max": 5.3290705182007514e-14,
+    "duplicate_inferential_max": 4.21624540836163e-15,
+    "rotation_max": 2.220446049250313e-16,
+    "numerical_envelope_max": 2.1273977056728617e-10,
+    "analytic_tail_max": 4.073233221151641e-11,
+    "degree": 61,
+    "weighted_exact_enumeration_variance_error": 4.547473508864641e-13,
+    "circle_equal_energy_profile_error": 0.0
+  }
+}

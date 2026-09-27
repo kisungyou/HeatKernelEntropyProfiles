@@ -1,0 +1,95 @@
+{
+  "scope": "Descriptive only; no population confidence claim",
+  "quick": false,
+  "python": "3.11.4",
+  "packages": {
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "matplotlib": "3.11.2",
+    "scikit-learn": "1.9.1"
+  },
+  "legacy_clip": 1e-13,
+  "input_policy": "Unit vectors and normalized nonnegative weights validated without repairs",
+  "examples": {
+    "gallery": [
+      {
+        "configuration": "Unimodal",
+        "R": 0.9929140529061631,
+        "B2": 4.791165147761815,
+        "ESS": 299.99999999999994,
+        "Heat15": 1.4106685074437164,
+        "Gaussian15": 1.4130270985709774
+      },
+      {
+        "configuration": "Antipodal",
+        "R": 0.006487406334702117,
+        "B2": 4.778376750634595,
+        "ESS": 299.99999999999994,
+        "Heat15": 2.875430551425551,
+        "Gaussian15": 2.88048479121063
+      },
+      {
+        "configuration": "Girdle",
+        "R": 0.028841150066399146,
+        "B2": 1.2434554042957435,
+        "ESS": 299.99999999999994,
+        "Heat15": 13.34996630420192,
+        "Gaussian15": 13.389615175802978
+      },
+      {
+        "configuration": "Four Modes",
+        "R": 0.00700328918502955,
+        "B2": 0.0007392695124834076,
+        "ESS": 299.99999999999994,
+        "Heat15": 5.5144698736271245,
+        "Gaussian15": 5.523190489358711
+      },
+      {
+        "configuration": "Duplicates",
+        "R": 0.005097889786157147,
+        "B2": 0.00014420004455521537,
+        "ESS": 299.99999999999994,
+        "Heat15": 29.69940726350144,
+        "Gaussian15": 29.70925248090253
+      }
+    ],
+    "digits": [
+      {
+        "representation": "Digits all",
+        "n": 300,
+        "ESS": 299.99999999999994,
+        "ESS_H": 299.99999999999994,
+        "Heat15": 36.67378144276295,
+        "Gaussian15": 36.82837039020308
+      },
+      {
+        "representation": "Digits weighted",
+        "n": 300,
+        "ESS": 123.24892767839948,
+        "ESS_H": 155.94063285654724,
+        "Heat15": 15.447496223884903,
+        "Gaussian15": 15.509803599851718
+      },
+      {
+        "representation": "Digits 0/1",
+        "n": 60,
+        "ESS": 60.000000000000014,
+        "ESS_H": 59.99999999999993,
+        "Heat15": 9.8207828658892,
+        "Gaussian15": 9.85807097157393
+      }
+    ],
+    "replications": {
+      "replications": 30,
+      "labels": 180,
+      "concentration": 100
+    },
+    "importance": {
+      "replications": 40,
+      "proposals": 400,
+      "concentration": 18,
+      "seed": 3001,
+      "median_weight_ESS": 44.749234790816374
+    }
+  }
+}

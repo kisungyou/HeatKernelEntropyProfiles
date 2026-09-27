@@ -1,0 +1,44 @@
+{
+  "uniform_n300_angle10": {
+    "law": "uniform",
+    "n": 300,
+    "angle": 10.0,
+    "truth_A": 1.0,
+    "reference_error": 9.507652409982887e-13,
+    "c": 131.6460957673268,
+    "raw_bias": 0.43678765673060105,
+    "raw_bias_exact": 0.43548698589108936,
+    "raw_mse": 0.19216732782312818,
+    "off_bias": 0.0013050209092093645,
+    "off_mse": 0.0013948459703987885,
+    "off_variance": 0.0013959347603460072,
+    "paired_mse": 0.42620975808393846,
+    "A_width_mean": 14.266434803876589,
+    "certification_rate": 0.0,
+    "paired_radius_mean": 14.297905613199925
+  },
+  "baseline_angle35": {
+    "angle": 35.0,
+    "heat_raw_N": 7.13007463840186,
+    "heat_off_N": 7.2793145771112195,
+    "gaussian_raw_N": 7.2991398626215975,
+    "gaussian_off_N": 7.456222772627091,
+    "heat_certified": "False",
+    "gaussian_certified": "False",
+    "heat_vendi2": 12.074946781592777,
+    "gaussian_normalization": 0.08769803122936456,
+    "gaussian_quadrature_error": 4.568568538143244e-15,
+    "heat_N_lower": 3.386213049193605,
+    "heat_N_upper": 11.059033460660608,
+    "gaussian_N_lower": 3.4326398669820826,
+    "gaussian_N_upper": "inf"
+  },
+  "target_mmd2_angle35": {
+    "iid_target_30_ancestors": 0.6395924498649097,
+    "iid_target_300": 0.026552997866973627,
+    "iid_target_1200": 0.004913846907828923,
+    "concentrated_correct_target": 0.01635759518931934,
+    "missing_component": 1.626003357263187,
+    "rotated_target": 1.6596304211090789
+  }
+}
