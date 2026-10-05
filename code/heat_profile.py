@@ -9,25 +9,74 @@ For user-supplied inferential data, use inference.paired_inference to validate
 independent-unit identifiers, weights, and the prespecified scale grid.
 """
 from dataclasses import dataclass
-from decimal import Decimal, localcontext
+from decimal import Decimal, ROUND_CEILING, ROUND_FLOOR, localcontext
+from functools import lru_cache
 import math
 import numpy as np
 from scipy.special import eval_legendre
 
 
+def _float_upper(value):
+    """Round a nonnegative Decimal upper bound outward to binary64."""
+    result = float(value)
+    if math.isfinite(result) and Decimal.from_float(result) < value:
+        result = math.nextafter(result, math.inf)
+    return result
+
+
+@lru_cache(maxsize=4096, typed=True)
 def tail_bound(t, degree):
-    if (2*degree+1)**2 < 1/t:
+    """Conservative integral tail for the exact supplied binary64 time.
+
+    Check the decreasing-summand condition with integer arithmetic. Decimal.exp
+    is correctly rounded to nearest even (independently of the context's
+    rounding mode), so advance its result by one Decimal ulp before dividing.
+    Directed intermediate arithmetic and the final conversion also cover
+    underflow: a positive tail is never returned as binary64 zero.
+    """
+    t = float(t)
+    if not math.isfinite(t) or t <= 0:
+        raise ValueError('finite positive time required')
+    if isinstance(degree, (bool, np.bool_)) or not isinstance(degree, (int, np.integer)) or degree < 0:
+        raise ValueError('nonnegative integer degree required')
+    degree = int(degree)
+    numerator, denominator = t.as_integer_ratio()
+    if numerator * (2*degree+1)**2 < denominator:
         return math.inf
-    return math.exp(-2*t*degree*(degree+1))/(2*t)
+    with localcontext() as ctx:
+        ctx.prec = 80
+        td = Decimal.from_float(t)
+        ctx.rounding = ROUND_CEILING
+        exponent_upper = -Decimal(2*degree*(degree+1)) * td
+        exponential_upper = exponent_upper.exp().next_plus()
+        ctx.rounding = ROUND_FLOOR
+        divisor_lower = Decimal(2) * td
+        ctx.rounding = ROUND_CEILING
+        return _float_upper(exponential_upper / divisor_lower)
 
 
 def cutoff(t, tol=1e-10):
-    if not (t>0 and 0<tol<1):
+    t, tol = float(t), float(tol)
+    if not (math.isfinite(t) and t>0 and 0<tol<1):
         raise ValueError('positive time and tolerance in (0,1) required')
-    L=max(1,math.ceil((math.sqrt(1/t)-1)/2))
-    while tail_bound(t,L)>tol:
-        L+=1
-    return L
+    numerator, denominator = t.as_integer_ratio()
+    threshold = (denominator + numerator - 1) // numerator
+    root = math.isqrt(threshold)
+    root += root*root < threshold
+    first = max(1, root//2)
+    if tail_bound(t, first) <= tol:
+        return first
+    # Bracketing avoids an unbounded linear walk at extremely small times.
+    lower, upper = first, 2*first
+    while tail_bound(t, upper) > tol:
+        lower, upper = upper, 2*upper
+    while upper-lower > 1:
+        middle = (lower+upper)//2
+        if tail_bound(t, middle) <= tol:
+            upper = middle
+        else:
+            lower = middle
+    return upper
 
 
 def time_grid(angles):
@@ -274,8 +323,6 @@ def _paired_legendre_check(X,times,tol=1e-10):
 # Production evaluator. The Legendre recurrence above is retained only as the
 # algebraically independent spectral check. These definitions replace pair
 # evaluation by a Chebyshev recurrence with an explicit rounding envelope.
-from functools import lru_cache
-
 @lru_cache(maxsize=32)
 def chebyshev_coefficients(times_tuple,tol):
     """Nonnegative coefficients of the identical complete-eigenspace polynomial.
@@ -285,6 +332,8 @@ def chebyshev_coefficients(times_tuple,tol):
     Decimal.exp is correctly rounded; precision 70 leaves a negligible margin
     compared with subsequent binary64 rounding (at most 2u*c here).
     """
+    if tail_bound(min(times_tuple),256)>tol:
+        raise ValueError('production rounding certificate supports degree at most256')
     L=cutoff(min(times_tuple),tol)
     if L>256:raise ValueError('production rounding certificate supports degree at most256')
     with localcontext() as ctx:
@@ -303,12 +352,10 @@ def chebyshev_coefficients(times_tuple,tol):
 
 def _chebyshev_evaluate(C,X,times,tol):
     beta,L=chebyshev_coefficients(tuple(float(t) for t in times),tol)
-    u=2.**-53;ell=np.arange(L+1,dtype=float)
     # X is interpreted as its exact radial projection to the unit sphere.
     # The measured norm error, outward margin, dot products and clipping are
     # included in delta_x. Binary64 IEEE round-to-nearest is assumed.
     norm_error=np.max(np.abs(np.sum(X*X,axis=1)-1))
-    dx=8*(norm_error+16*u)
     C=np.clip(C,-1,1)
     K=np.broadcast_to(beta[:,0].reshape((-1,)+(1,)*C.ndim),(len(times),)+C.shape).copy()
     p0=np.ones_like(C);p1=C
@@ -323,13 +370,34 @@ def _chebyshev_evaluate(C,X,times,tol):
     c=beta.sum(axis=1)
     # T_l' <=l²; local errors propagate through |U_j|<=j+1.
     # Accumulation and coefficient-conversion terms are bounded separately.
-    degree_error=ell*ell*dx+6*u*ell*(ell-1)
-    rounding=beta@degree_error+32*u*(L+1)*c
-    tail=np.array([tail_bound(float(t),L) for t in times])
-    error=np.nextafter(tail+rounding+1e-50,np.inf)
+    error=_kernel_error_upper(beta,c,times,L,norm_error)
     if np.min(K)<-np.max(error):
         raise FloatingPointError('material heat-kernel positivity violation')
     return K,c,error,L
+
+
+def _kernel_error_upper(beta,c,times,degree,norm_error):
+    """Accumulate the documented positive error envelope entirely upward.
+
+    One final nextafter after binary reductions need not enclose all earlier
+    rounding. Here every sum/product in the envelope uses Decimal80 ceiling;
+    the supplied binary coefficients, diagonal and observed norm error are
+    treated as exact inputs to that envelope.
+    """
+    with localcontext() as ctx:
+        ctx.prec=80
+        ctx.rounding=ROUND_CEILING
+        D=Decimal
+        u=D.from_float(2.**-53)
+        dx=D(8)*(D.from_float(float(norm_error))+D(16)*u)
+        degree_error=[D(j*j)*dx+D(6*j*(j-1))*u for j in range(degree+1)]
+        errors=[]
+        for coefficients,diagonal,t in zip(beta,c,times):
+            rounding=sum((D.from_float(float(b))*e for b,e in zip(coefficients,degree_error)),D(0))
+            rounding+=D(32*(degree+1))*u*D.from_float(float(diagonal))
+            envelope=D.from_float(tail_bound(float(t),degree))+rounding+D('1e-50')
+            errors.append(_float_upper(envelope))
+        return np.array(errors)
 
 
 def pair_kernels(X,times,tol=1e-10):

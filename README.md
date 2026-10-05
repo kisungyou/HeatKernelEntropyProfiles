@@ -45,12 +45,16 @@ python code/reproduce_revision.py
 python code/reproduce_descriptive.py
 ```
 
-The full inferential command retains the manuscript seeds and sampling design. A smoke run checks execution; it does not reproduce the reported Monte Carlo results. See [Reproducibility](docs/REPRODUCIBILITY.md) for output locations, assumptions, numerical scope, and expected checks. The [verification record](docs/VERIFICATION.md) documents a successful full rerun, matching manuscript outputs, and notebook execution.
+The full inferential command retains the manuscript seeds and sampling design. A smoke run checks execution; it does not reproduce the reported Monte Carlo results. See [Reproducibility](docs/REPRODUCIBILITY.md) for output locations, assumptions, numerical scope, and expected checks. The [verification record](docs/VERIFICATION.md) separates the September 27, 2026 full rerun and notebook validation from the subsequent audit and numerical maintenance.
 
 ## Descriptive profiles and inference
 
 - `code/heat_profile.py` implements the manuscript's heat calculations, raw and off-diagonal estimators, and low-level confidence formulas.
 - `code/inference.py` provides the validated `paired_inference` interface. It requires explicit independent-unit identifiers and an observation-independent-weight declaration, aggregates repeated labels, and requires equal unit weights for paired inference. Identifiers cannot establish actual independence: the sampling design must justify it.
 - `code/descriptive_core.py` is shared by the descriptive notebooks. Those fixed configurations, fitted digit geometry, and coordinate-dependent importance weights do not receive population confidence guarantees.
+
+The numerical implementation is for the known unit sphere, S². At fixed positive scales, the paired guarantee permits any population law, including a singular law, provided the observations are iid. The bounded-density assumption belongs to the shrinking-scale mean-square result for the complete off-diagonal estimator. That result does not determine the paired procedure's precision.
+
+The public interface pairs units in their order of first appearance; the input order and scale grid must be chosen independently of observed coordinates. Different prespecified pairings can give different intervals. More grid points increase both the square-root-logarithmic and logarithmic terms in the simultaneous radius. See the inference and comparator details in [Reproducibility](docs/REPRODUCIBILITY.md).
 
 [Notebook 02](notebooks/02_asymptotics_and_truncation.ipynb) contains additional descriptive asymptotic and truncation illustrations. Its fixed-degree sensitivity comparison is not the certified numerical evaluator used for inference. The certified method controls analytic truncation and arithmetic error within its documented domain; generic point summaries and the Gaussian comparator have different numerical scope.

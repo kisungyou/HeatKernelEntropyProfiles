@@ -12,3 +12,7 @@ See the repository [README](../README.md) for setup and [Reproducibility](../doc
 - `legacy_reproduce_hkep_experiments.py`: compatibility entry point for earlier descriptive illustrations.
 
 New outputs belong under `runs/` by default. Supplied `results/` and `figures/` are the manuscript reference material.
+
+The implementation uses the known unit sphere, S². For external inferential data, use `paired_inference` with iid sampling units, equal aggregated unit weights, and a grid and input order chosen independently of observed coordinates. It pairs units in first-appearance order after aggregation; distinct identifiers alone cannot establish independence. Positive-time coverage allows singular population laws, while the complete estimator's shrinking-scale result assumes a bounded density.
+
+The inference routines return empty-intersection flags; the archived experiment arrays retain intervals and selection flags, but not those failure flags. Archived timings contain component summaries, not every individual timing. See [Reproducibility](../docs/REPRODUCIBILITY.md) for the numerical certificate, pairing and grid effects, and the limits of the descriptive and uncertainty comparisons.
