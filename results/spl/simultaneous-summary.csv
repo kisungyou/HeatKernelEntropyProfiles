@@ -1,0 +1,7 @@
+law,method,replicates,simultaneous_cover,simultaneous_miss,ambiguous,fallback_cells,selection_cells,max_kernel_eta,max_statistic_eta
+uniform,complete_relative,200,200,0,0,0,200,2.2805449000652247e-10,2.368384972565743e-10
+uniform,paired_bernstein,200,200,0,0,0,231,2.2805449000652247e-10,2.2805449000652247e-10
+uniform,hilbert_ball,200,200,0,0,0,400,2.2805449000652247e-10,2.368093271444869e-10
+vmf,complete_relative,200,200,0,0,0,200,2.2805449000652247e-10,2.368384972565743e-10
+vmf,paired_bernstein,200,200,0,0,0,200,2.2805449000652247e-10,2.2805449000652247e-10
+vmf,hilbert_ball,200,200,0,0,0,200,2.2805449000652247e-10,2.368095828658569e-10

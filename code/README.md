@@ -1,6 +1,10 @@
-# Code guide
+# Computing the spherical bands
 
-See the repository [README](../README.md) for setup and [Reproducibility](../docs/REPRODUCIBILITY.md) for the full design and commands.
+For the SPL paper, [repeat the spherical comparison](benchmark_s2.py) or [recreate Table 2 and Figure 1](report_spl.py) from saved intervals. The [study overview](../README.md) gives both commands.
+
+## Earlier diversity-profile experiments
+
+The following scripts and [reproduction notes](../docs/REPRODUCIBILITY.md) refer to *Statistical Resolution of Heat-Kernel Diversity Profiles*.
 
 - `heat_profile.py`: manuscript numerical core and low-level estimators/bounds.
 - `inference.py`: validated public paired-inference interface.
